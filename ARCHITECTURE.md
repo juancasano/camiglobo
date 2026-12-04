@@ -44,6 +44,10 @@ flowchart LR
 
 ## Qué es stub y qué es código real
 
+El [controlador del personalizador](app/Http/Controllers/Shop/personalizar.php) prepara la página y los datos iniciales. La demo conserva la lógica de Fabric.js en [public/js/personalizar.js](public/js/personalizar.js) y la presentación en [public/css/personalizar.css](public/css/personalizar.css). Las llamadas del editor a productos, biblioteca, guardado de diseño y carrito siguen el [mapa de rutas de la demo](routes/web.php). El flujo de edición y compra de la tienda se describe en la [guía técnica de producción](docs/documentacion-camiglobo.html).
+
+En la prueba de navegador del 04/12/2026 se renderizó la vista PHP de forma aislada y se cargó un catálogo ficticio. Al escribir texto y pulsar Intro, Fabric.js lo añadió al lienzo. Ctrl+S guardó el texto dentro del borrador local del navegador.
+
 - **Código real movido:** páginas PHP del e-commerce agrupadas en `app/Http/Controllers/*`, layouts en `resources/views/layouts/`, config y PHPMailer.
 - **Stubs de framework:** `Models/*`, `Services/*Service.php`, `public/index.php`, `bootstrap/app.php`, `routes/web.php`.
 - **No incluido:** autoload Composer completo, migraciones con datos, ni un kernel HTTP ejecutable.

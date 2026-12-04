@@ -59,8 +59,8 @@ Los controladores están **agrupados por dominio** (Shop, Auth, Account, Admin, 
 ## Características del producto (en producción)
 
 - Catálogo dinámico (+100 productos)
-- Carrito, checkout y PayPal
-- Personalizador online (Fabric.js)
+- Compra como invitado o con cuenta. El servidor captura y comprueba el pago de PayPal. Los pedidos Bizum quedan pendientes hasta que la tienda confirma el ingreso.
+- Personalizador con Fabric.js para frontal, espalda, nuca y mangas. En producción, `personalizar.php` prepara la página, `personalizar.js` controla el lienzo y `personalizar.css` organiza la interfaz. El borrador se guarda en el navegador.
 - Usuarios (login + Google OAuth)
 - Emails transaccionales
 - Panel admin
@@ -86,10 +86,10 @@ La tienda real se construyó primero; esta carpeta es **portafolio de arquitectu
 
 - **Este repo (`Documents\GitHub\camiglobo`)** = misma base de negocio **reordenada** + stubs (portafolio / demo). **No es el deploy.**
 - **Producción** = [camiglobo.com](https://camiglobo.com) → código en `Documents\GitHub\public_html` (Hostinger, privado)
-- Más detalle: [ARCHITECTURE.md](ARCHITECTURE.md) · [documentación web](https://juancasano.github.io/documentacion-camiglobo.html) · [AGENTS.md](./AGENTS.md)
+- El personalizador de la demo comparte la implementación de la tienda. La [página PHP](app/Http/Controllers/Shop/personalizar.php) prepara el diseño, el [JavaScript](public/js/personalizar.js) gestiona los lienzos y la [hoja de estilos](public/css/personalizar.css) organiza los controles. La [arquitectura de la demo](ARCHITECTURE.md) explica cómo se distribuyen estos archivos.
 
 ---
 
 **Desarrollado por:** Juan Casano  
 **Estado:** Demo de arquitectura (no es el deploy)  
-**Última actualización:** 2026-10-14
+**Última actualización:** 2026-12-04

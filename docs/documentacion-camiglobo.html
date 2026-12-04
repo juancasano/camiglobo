@@ -221,24 +221,24 @@
         <!-- ============================================================ -->
         <div id="Funcionamiento" class="tab-content" style="display: block;">
             <h2>Funcionamiento General y Experiencia de Usuario (UX/UI)</h2>
-            <p>Esta sección describe la plataforma en su totalidad: las funcionalidades implementadas, los flujos de usuario, el sistema de notificaciones y cada módulo que contribuye a una experiencia coherente desde el descubrimiento de productos hasta la post-compra.</p>
+            <p>Documentación de la tienda en producción, revisada el 4 de diciembre de 2026. La <a href="https://github.com/juancasano/camiglobo">demo pública de arquitectura</a> muestra el mismo personalizador con la página PHP, las herramientas JavaScript y los estilos en archivos separados.</p>
 
             <h3>Funcionalidades Clave</h3>
             <div class="grid">
                 <!-- Card 1 -->
                 <div class="card">
                     <h4>1. Editor de Diseño Interactivo</h4>
-                    <p>Es la funcionalidad estrella. Utiliza <strong>Fabric.js 5.3.1</strong> como motor de canvas sobre la imagen del producto.</p>
+                    <p><code>personalizar.php</code> prepara la prenda, los controles y los datos del diseño. El navegador carga <code>personalizar.js</code> para editar sobre el lienzo con Fabric.js 5.3.1 y <code>personalizar.css</code> para presentar el editor en escritorio y móvil.</p>
                     <ul>
-                        <li><strong>Diseño multi-zona:</strong> frontal, espalda, nuca, manga izquierda, manga derecha (5 canvases independientes).</li>
+                        <li><strong>Cinco zonas de impresión.</strong> El lienzo principal alterna entre frontal y espalda. La nuca y cada manga tienen su propio lienzo.</li>
                         <li><strong>Editor de texto:</strong> 20 Google Fonts, 16 efectos de texto (neón, oro, fuego, glitch, arcoíris, retro, 3D...).</li>
                         <li><strong>Subida de imágenes:</strong> JPG, PNG, WEBP y HEIC (conversión automática vía <code>heic2any</code> para fotos de iPhone).</li>
                         <li><strong>Filtros de imagen:</strong> sepia, Kodak, B&W, vintage y más.</li>
                         <li><strong>Biblioteca de stickers y emojis.</strong></li>
                         <li><strong>Plantillas predefinidas</strong> para diseño rápido.</li>
                         <li><strong>Sistema Undo/Redo</strong> completo.</li>
-                        <li><strong>Auto-guardado:</strong> el progreso se guarda periódicamente en la BD (<code>usuarios.diseno_en_progreso</code> como JSON) para continuidad entre dispositivos.</li>
-                        <li><strong>Biblioteca personal:</strong> el usuario puede guardar su diseño para reutilizarlo en futuras compras.</li>
+                        <li><strong>Recuperación del borrador.</strong> Si hay cambios, el editor guarda el lienzo cada 30 segundos en el almacenamiento local del navegador. La recuperación al abrir el editor utiliza la prenda y la antigüedad de esa copia.</li>
+                        <li><strong>Imágenes.</strong> Un invitado puede usar una foto en su diseño. Con una cuenta, la biblioteca permite conservar recursos y volver a utilizarlos.</li>
                         <li><strong>Re-edición desde el carrito:</strong> carga el JSON del diseño guardado y permite modificarlo.</li>
                         <li><strong>Calculadora de precio en tiempo real:</strong> varía según producto, talla y extras (doble cara, nuca, mangas).</li>
                     </ul>
@@ -252,7 +252,7 @@
                         <li><strong>Búsqueda:</strong> por nombre, descripción y categoría.</li>
                         <li><strong>Ordenación:</strong> nombre A-Z/Z-A, precio asc/desc, novedades.</li>
                         <li><strong>Filtro de rango de precios</strong> (mínimo/máximo).</li>
-                        <li><strong>Paginación:</strong> 25 items por página con navegación circular.</li>
+                        <li><strong>Paginación.</strong> El catálogo muestra hasta 25 artículos por página en escritorio y 26 en móvil.</li>
                         <li><strong>Contador de resultados</strong> con badges de filtros activos.</li>
                         <li><strong>Skeleton loading</strong> mientras cargan las imágenes.</li>
                         <li><strong>Vista de detalle:</strong> galería de imágenes, modal de zoom, guía de tallas (S-5XL), selector de color con swatches circulares, selector de talla con tooltips de dimensiones.</li>
@@ -264,7 +264,7 @@
                 <!-- Card 3 -->
                 <div class="card">
                     <h4>3. Carrito de Compras Inteligente</h4>
-                    <p>El carrito utiliza un sistema de persistencia dual que evita la pérdida de datos y permite continuidad entre dispositivos.</p>
+                    <p>El carrito mantiene los artículos en la sesión. Al iniciar sesión, la tienda los combina con el carrito guardado en la cuenta.</p>
                     <ul>
                         <li><strong>Persistencia dual:</strong> sesión PHP + BD (<code>usuarios.carrito_guardado</code> como JSON) para usuarios logueados.</li>
                         <li><strong>Sincronización multi-pestaña:</strong> en cada carga de página, fuerza que la sesión coincida con la BD para evitar conflictos.</li>
@@ -282,14 +282,14 @@
                     <h4>4. Checkout y Doble Pasarela de Pago</h4>
                     <p>Proceso de compra optimizado con dos métodos de pago y protección anti-fraude en cada transacción.</p>
                     <ul>
-                        <li><strong>Login obligatorio</strong> (redirige con <code>?redirect=checkout</code>).</li>
+                        <li><strong>Compra como invitado o con cuenta.</strong> El invitado indica su correo y dirección. Quien inicia sesión puede elegir una dirección de su perfil.</li>
                         <li><strong>Libreta de direcciones</strong> guardadas con selección visual por cards.</li>
                         <li><strong>Formulario de dirección</strong> con <code>intl-tel-input</code> (selector de país + formato internacional).</li>
                         <li><strong>Opción de guardar dirección</strong> nueva en el perfil del usuario.</li>
                         <li><strong>Resumen del pedido</strong> con imágenes, tallas, colores, cantidades y precios.</li>
-                        <li><strong>BIZUM:</strong> crea pedido como "Pendiente Pago", genera mensaje WhatsApp preformateado con referencia.</li>
-                        <li><strong>PAYPAL:</strong> Smart Buttons con verificación completa del pago en el servidor (ver sección Seguridad).</li>
-                        <li>Protección anti-fraude integrada en cada transacción (ver sección Seguridad).</li>
+                        <li><strong>Bizum.</strong> La tienda registra el pedido como «Pendiente Pago» y prepara un mensaje de WhatsApp con la referencia. Tras comprobar el ingreso, administración confirma el cobro y el cliente recibe el aviso.</li>
+                        <li><strong>PayPal.</strong> El comprador aprueba la orden. El servidor reserva el pedido, solicita el cobro y comprueba la captura, la moneda y el importe antes de marcarlo como pagado.</li>
+                        <li>Si se pierde la conexión durante el cobro, la tienda recupera la misma referencia y consulta su estado antes de continuar.</li>
                     </ul>
                 </div>
                 <!-- Card 5 -->
@@ -322,10 +322,10 @@
                 <!-- Card 7 -->
                 <div class="card card-purple">
                     <h4>7. Sistema de Emails Transaccionales</h4>
-                    <p>Todas las comunicaciones automáticas se envían vía <strong>PHPMailer</strong> con SMTP externo para máxima entregabilidad (ver sección Tecnología).</p>
+                    <p>PHPMailer envía por SMTP los avisos de cuenta, contacto y pedidos. Los correos de pago se emiten después de guardar su confirmación.</p>
                     <ul>
                         <li>Template HTML branded con logo, barra de gradiente configurable por tipo de email, footer con redes sociales y links legales.</li>
-                        <li><strong>17 eventos automáticos</strong> que disparan emails (ver tabla detallada más abajo).</li>
+                        <li>El cliente y la tienda reciben avisos de contacto, alta y pedidos. La confirmación del ingreso por Bizum genera un aviso de pago recibido para el cliente.</li>
                     </ul>
                 </div>
                 <!-- Card 8 -->
@@ -337,7 +337,7 @@
                         <li><strong>Email de bienvenida</strong> con lista de beneficios de ser suscriptor.</li>
                         <li><strong>Email de despedida</strong> al darse de baja.</li>
                         <li>Notificación al admin de cada nueva suscripción.</li>
-                        <li><strong>Panel de envío masivo</strong> para admin: puedeEnviar a clientes o a suscriptores del newsletter.</li>
+                        <li><strong>Panel de envío masivo</strong> para admin: puede enviar a clientes o a suscriptores del newsletter.</li>
                         <li>Validación por destinatario y sanitización del asunto (max 200 caracteres, sin saltos de línea).</li>
                     </ul>
                 </div>
@@ -381,8 +381,8 @@
                         <li><strong>Aviso Legal:</strong> empresa (CAMIGLOBO SL, CIF B67479100), cumplimiento LSSI, propiedad intelectual.</li>
                         <li><strong>Política de Privacidad:</strong> GDPR/LOPD, tratamiento de datos.</li>
                         <li><strong>Términos y Condiciones:</strong> condiciones de venta.</li>
-                        <li><strong>Política de Envíos:</strong> gratuito >45€, 4.95€ el resto.</li>
-                        <li><strong>Política de Reembolso:</strong> productos personalizados sin devolución.</li>
+                        <li><strong>Envíos.</strong> El envío cuesta 4,95 € cuando el subtotal de productos queda por debajo de 45 €. A partir de 45 € es gratuito.</li>
+                        <li><strong>Reembolsos.</strong> La política de la tienda distingue las prendas personalizadas y contempla los defectos de fabricación o errores de impresión.</li>
                         <li><strong>FAQ:</strong> acordeón interactivo por categorías.</li>
                         <li><strong>Cookie consent banner:</strong> aceptar/rechazar con persistencia en localStorage.</li>
                     </ul>
@@ -393,7 +393,7 @@
                     <ul>
                         <li><strong>Gestión de Pedidos:</strong> búsqueda por ID/nombre/email, filtros por mes/estado, cards expandibles con detalles de productos, cambio de estado inline con campo de tracking, envío rápido de WhatsApp, estadísticas de ingresos.</li>
                         <li><strong>Gestión de Productos:</strong> CRUD completo con upload de imagen/video, galería múltiple, toggle de producto destacado, edición de precio/descripción/categoría, sincronización atómica con protección anti-borrado masivo (requiere confirmación si >50%).</li>
-                        <li><strong>Auditoría de Pagos:</strong> JOIN de pagos+pedidos+usuarios, filtros por mes/año/estado, dashboard de ingresos/completados/pendientes/reembolsos/chargebacks.</li>
+                        <li><strong>Auditoría de pagos.</strong> El panel incluye pedidos de invitados. «Total recaudado» suma los pagos completados y «Pendientes» cuenta los que esperan confirmación.</li>
                         <li><strong>Base de Clientes:</strong> lista con estadísticas (total pedidos, gasto total), búsqueda, links rápidos de WhatsApp/email.</li>
                         <li><strong>Envío Masivo:</strong> a clientes o suscriptores newsletter.</li>
                         <li><strong>Cleanup automático</strong> (ejecuta en cada carga): borra audit_log >30 días, biblioteca_recursos >60 días con limpieza de archivos físicos, archivos huérfanos de diseño >15 días.</li>
@@ -455,36 +455,38 @@
             <h3>Flujo de Compra Completo</h3>
             <pre><code>1. NAVEGACIÓN: El usuario explora `productos.php` con filtros, búsqueda y paginación.
 2. DETALLE: Entra en `producto.php` → galería, zoom, guía de tallas, selector de color/talla.
-3. PERSONALIZACIÓN: Entra en `personalizar.php`. Se inicializa Fabric.js con el canvas.
+3. PERSONALIZACIÓN: personalizar.php prepara los datos. personalizar.js inicia el editor Fabric.js.
 4. DISEÑO: Añade texto (20 fuentes, 16 efectos) / imágenes (sube o desde biblioteca) / stickers / filtros.
-   El progreso se auto-guarda periódicamente vía `guardar_progreso.php` → BD (`diseno_en_progreso`).
+      El navegador conserva el borrador local por tipo de producto.
 5. PRECIO: Se recalcula en tiempo real según producto, talla y extras aplicados.
 6. GUARDAR: Al pulsar "Añadir", `guardar_diseno.php` valida el diseño, guarda las imágenes
    en el servidor con nombres seguros, recalcula precios en el backend y crea la entrada en el carrito.
 7. CARRITO: `carrito.php` muestra items con preview de diseño, desglose de extras, controles de cantidad.
-8. CHECKOUT: `checkout.php` → elige dirección (de BD o nueva) → acepta términos y condiciones.
+8. CHECKOUT: compra como invitado con correo y dirección, o inicia sesión para usar la libreta de direcciones.
 9. PAGO:
    a) BIZUM: pedido "Pendiente Pago" → email con instrucciones → WhatsApp preformateado.
-   b) PAYPAL: verificación completa del pago en servidor → pedido "Pagado" → email confirmación.
-   Ambos flujos terminan en `gracias.php` con animación de confetti.
+      b) PAYPAL: aprobación → reserva del pedido → captura en el servidor → verificación → recibo.
+      gracias.php muestra el estado del pedido y de su pago. Un Bizum pendiente conserva las instrucciones de pago.
 10. POST-COMPRA: El admin cambia estados desde `admin_pedidos.php`, disparando emails automáticos
     al cliente en cada transición (En Taller, Enviado con tracking, Entregado, Cancelado).
-11. PERFIL: El usuario ve historial completo, descarga diseños de su biblioteca, gestiona direcciones.</code></pre>
+11. PERFIL: al registrarse o iniciar sesión con el mismo correo en el navegador de la compra, el cliente puede recuperar el pedido de invitado en su historial.</code></pre>
 
-            <h3>Tabla Completa de Emails Transaccionales</h3>
+            <h3>Correos transaccionales</h3>
             <table>
-                <thead><tr><th>Evento</th><th>Destinatario</th><th>Asunto</th><th>Color</th></tr></thead>
+                <thead><tr><th>Evento</th><th>Destinatario</th><th>Contenido</th><th>Color</th></tr></thead>
                 <tbody>
                     <tr><td>Registro</td><td>Cliente</td><td>Bienvenida con código de descuento 10% (BIENVENIDA10)</td><td><span class="badge badge-red">Rojo</span></td></tr>
                     <tr><td>Registro</td><td>Admin</td><td>Notificación de nuevo cliente</td><td><span class="badge badge-green">Verde</span></td></tr>
                     <tr><td>Recuperación contraseña</td><td>Cliente</td><td>Link de reseteo (válido 1h)</td><td><span class="badge badge-purple">Púrpura</span></td></tr>
                     <tr><td>Pedido Bizum</td><td>Cliente</td><td>Confirmación con instrucciones de pago Bizum</td><td><span class="badge badge-orange">Naranja</span></td></tr>
                     <tr><td>Pedido Bizum</td><td>Admin</td><td>Alerta de nueva venta Bizum</td><td><span class="badge badge-orange">Naranja</span></td></tr>
+                    <tr><td>Ingreso Bizum confirmado</td><td>Cliente</td><td>Confirmación del pago recibido</td><td><span class="badge badge-green">Verde</span></td></tr>
                     <tr><td>Pedido PayPal</td><td>Cliente</td><td>Pago confirmado</td><td><span class="badge badge-green">Verde</span></td></tr>
                     <tr><td>Pedido PayPal</td><td>Admin</td><td>Nuevo pedido pagado</td><td><span class="badge badge-green">Verde</span></td></tr>
                     <tr><td>Estado: En Taller</td><td>Cliente</td><td>Pedido en producción</td><td><span class="badge badge-yellow">Amarillo</span></td></tr>
                     <tr><td>Estado: Enviado</td><td>Cliente</td><td>Pedido enviado con link de tracking</td><td><span class="badge badge-blue">Azul</span></td></tr>
                     <tr><td>Estado: Entregado</td><td>Cliente</td><td>Pedido entregado + petición de tag en Instagram</td><td><span class="badge badge-green">Verde</span></td></tr>
+                    <tr><td>Entrega confirmada desde Pedidos</td><td>Admin</td><td>Aviso de pedido entregado</td><td><span class="badge badge-green">Verde</span></td></tr>
                     <tr><td>Estado: Cancelado</td><td>Cliente</td><td>Notificación de cancelación</td><td><span class="badge badge-red">Rojo</span></td></tr>
                     <tr><td>Estado: Cancelado</td><td>Admin</td><td>Notificación de cancelación</td><td><span class="badge badge-red">Rojo</span></td></tr>
                     <tr><td>Newsletter suscripción</td><td>Cliente</td><td>Bienvenida al club</td><td><span class="badge badge-red">Rojo</span></td></tr>
@@ -501,50 +503,50 @@
         <!-- ============================================================ -->
         <div id="Seguridad" class="tab-content">
             <h2>Estrategia de Seguridad Multicapa</h2>
-            <p>La seguridad es un pilar fundamental del proyecto. Se implementaron <strong>18 capas de protección</strong> para asegurar la integridad de la plataforma, la confidencialidad de los datos de los usuarios y la disponibilidad del servicio. Cada capa aborda una amenaza específica y funciona de forma independiente, creando defensa en profundidad.</p>
+            <p>La tienda valida las operaciones en el servidor. La tabla reúne las medidas aplicadas a sesiones, formularios, archivos y pagos.</p>
             <table>
                 <thead><tr><th>#</th><th>Capa de Protección</th><th>Implementación</th><th>Amenaza Mitigada</th></tr></thead>
                 <tbody>
                     <tr>
                         <td>1</td>
                         <td><strong>Anti-SQL Injection</strong></td>
-                        <td>Uso exclusivo de Consultas Preparadas con PDO (<code>EMULATE_PREPARES = false</code>).</td>
+                        <td>Las consultas con parámetros de usuario utilizan sentencias preparadas de PDO.</td>
                         <td>Impide que un atacante inyecte comandos SQL maliciosos en formularios para robar, modificar o borrar la base de datos entera, incluyendo datos de clientes y pedidos.</td>
                     </tr>
                     <tr>
                         <td>2</td>
                         <td><strong>Anti-CSRF</strong></td>
-                        <td>Tokens aleatorios únicos por sesión (<code>random_bytes(32)</code>), validados en cada petición POST. Comparación con <code>hash_equals()</code> en formularios sensibles.</td>
+                        <td>El servidor comprueba que el código de protección del formulario coincide con el de la sesión antes de aceptar el contacto o el registro.</td>
                         <td>Evita que una página web maliciosa fuerce al navegador de un usuario logueado a ejecutar acciones no deseadas (cambiar contraseña, cancelar pedido) sin su consentimiento.</td>
                     </tr>
                     <tr>
                         <td>3</td>
                         <td><strong>Anti-XSS</strong></td>
-                        <td>Sanitización estricta de todas las salidas HTML con wrapper <code>h()</code> (ejecuta <code>htmlspecialchars()</code>). <code>strip_tags()</code> para campos de texto libre.</td>
+                        <td>La tienda escapa el texto al insertarlo en HTML. Los correos de contacto conservan el apóstrofo, el símbolo &amp; y los saltos de línea del mensaje original.</td>
                         <td>Previene la inyección de scripts maliciosos (JavaScript) que podrían robar cookies de sesión de otros usuarios o del administrador.</td>
                     </tr>
                     <tr>
                         <td>4</td>
                         <td><strong>Hashing de Contraseñas</strong></td>
                         <td>Algoritmo <strong>BCRYPT</strong> con <code>password_hash()</code> y <code>password_verify()</code>. Salt automático por cada contraseña.</td>
-                        <td>Si la BD fuese comprometida, las contraseñas no estarían en texto plano. BCRYPT es computacionalmente costoso, haciendo inviable la fuerza bruta sobre los hashes.</td>
+                        <td>El acceso se comprueba comparando la contraseña introducida con su hash almacenado.</td>
                     </tr>
                     <tr>
                         <td>5</td>
                         <td><strong>Protección Anti-Fraude en Pagos</strong></td>
-                        <td>Recálculo de precios en el servidor en cada pedido. Verificación S2S (Server-to-Server) de PayPal obteniendo el monto real desde la API. Flag "Revisión Fraudulenta" si hay discrepancia >0.01€.</td>
+                        <td>El servidor recalcula el total del carrito, comprueba el importe y la moneda de PayPal y verifica el estado de la captura. Las discrepancias quedan pendientes de revisión.</td>
                         <td>Bloquea intentos donde un usuario modifica el precio en el HTML de su navegador. El servidor siempre usa su propio cálculo como fuente de verdad.</td>
                     </tr>
                     <tr>
                         <td>6</td>
                         <td><strong>Rate Limiting</strong></td>
-                        <td>Registro y bloqueo temporal por IP en la tabla <code>login_intentos</code> (5 intentos fallidos = bloqueo 15 min). Rate limiting por sesión en formularios (contacto: 1/5min, registro: 5/hora, recovery: 3/hora, uploads: 15/hora, diseños: 20/hora).</td>
+                        <td>El inicio de sesión limita los intentos fallidos por IP. Contacto limita la frecuencia por sesión, y el registro contabiliza intentos por IP.</td>
                         <td>Mitiga ataques de fuerza bruta (adivinar contraseñas), spam masivo en formularios y abuso de subidas.</td>
                     </tr>
                     <tr>
                         <td>7</td>
                         <td><strong>Mitigación de Bots</strong></td>
-                        <td><strong>Google reCAPTCHA v2</strong> en registro, contacto, newsletter, recuperación de contraseña. <strong>Campos Honeypot</strong> invisibles en contacto, newsletter, registro, footer.</td>
+                        <td>Los formularios de alta, contacto y suscripción incorporan reCAPTCHA y el servidor valida la respuesta.</td>
                         <td>Dificulta que bots creen cuentas falsas, inunden formularios o se suscriban masivamente. Los honeypots son campos que solo los bots rellenan, delatando su identidad.</td>
                     </tr>
                     <tr>
@@ -574,8 +576,8 @@
                     <tr>
                         <td>12</td>
                         <td><strong>Anti-Path Traversal</strong></td>
-                        <td><code>basename()</code> en TODAS las operaciones con rutas de archivo. Verificación de propiedad (<code>WHERE user_id = ?</code>) antes de eliminar recursos.</td>
-                        <td>Impide que un usuario acceda o elimine archivos fuera de su directorio autorizado mediante secuencias como <code>../../../etc/passwd</code>.</td>
+                        <td>Al gestionar la biblioteca, la tienda comprueba que el recurso pertenezca a la cuenta antes de eliminarlo.</td>
+                        <td>Limita la operación a los recursos de la cuenta autenticada.</td>
                     </tr>
                     <tr>
                         <td>13</td>
@@ -604,20 +606,20 @@
                     <tr>
                         <td>17</td>
                         <td><strong>Anti-Spam</strong></td>
-                        <td>Honeypot fields en contacto, newsletter, registro y footer. reCAPTCHA v2 en registro, contacto, newsletter, recuperación. Rate limiting por sesión/IP.</td>
+                        <td>Contacto y newsletter combinan un campo trampa y reCAPTCHA. El registro también exige la verificación humana.</td>
                         <td>Capa múltiple contra spam automatizado. Los honeypots son campos CSS-ocultos que solo los bots rellenan.</td>
                     </tr>
                     <tr>
                         <td>18</td>
-                        <td><strong>Cumplimiento GDPR/LOPD</strong></td>
+                        <td><strong>Preferencias de privacidad</strong></td>
                         <td>Cookie consent banner con aceptar/rechazar (localStorage). Política de privacidad completa. Checkbox obligatorio de aceptación en registro. <code>Permissions-Policy</code> que bloquea FLoC, attribution reporting y ad auction. Opción de baja de cuenta.</td>
-                        <td>Cumple con la normativa europea de protección de datos, otorgando al usuario control sobre sus datos y cookies.</td>
+                        <td>Permite gestionar las preferencias de cookies y consultar la política de privacidad.</td>
                     </tr>
                 </tbody>
             </table>
 
             <h3>Transacciones y Consistencia de Datos</h3>
-            <p>Las operaciones críticas (creación de pedidos, pagos) utilizan <strong>transacciones atómicas</strong> con <code>BEGIN</code>/<code>COMMIT</code>/<code>ROLLBACK</code>. Si cualquier paso de la inserción falla (pedido, detalles, pago), la operación completa se revierte, evitando datos inconsistentes como pedidos sin detalles o pagos sin pedido asociado.</p>
+            <p>La tienda guarda el pedido, sus artículos y el registro de pago en una transacción de MariaDB. El cobro externo de PayPal se comprueba por separado. Si se interrumpe la confirmación, el servidor consulta la orden original y concilia el resultado con el pedido. En Bizum, el panel actualiza el pago, el pedido y su historial antes de enviar el aviso al cliente.</p>
 
             <h3>Headers de Seguridad del Servidor</h3>
             <table>
@@ -625,7 +627,7 @@
                 <tbody>
                     <tr><td>X-Frame-Options</td><td>SAMEORIGIN</td><td>Previene clickjacking (el sitio no puede ser embebido en iframes externos)</td></tr>
                     <tr><td>X-Content-Type-Options</td><td>nosniff</td><td>Evita que el navegador "adivine" el tipo de contenido</td></tr>
-                    <tr><td>Referrer-Policy</td><td>(configurado)</td><td>Controla qué información de referrer se envía</td></tr>
+                    <tr><td>Referrer-Policy</td><td>strict-origin-when-cross-origin</td><td>Controla qué información de referrer se envía</td></tr>
                     <tr><td>Permissions-Policy</td><td>browsing-topics=()</td><td>Bloquea FLoC y tracking de intereses del navegador</td></tr>
                     <tr><td>Strict-Transport-Security</td><td>max-age=31536000</td><td>Fuerza HTTPS por 1 año</td></tr>
                 </tbody>
@@ -658,17 +660,17 @@
                     <h4>Infraestructura</h4>
                     <p><strong>Hosting Compartido (Hostinger):</strong> Solución coste-efectiva. Panel hPanel para gestión de BD, dominios, Cron Jobs, archivos y certificados SSL.</p>
                     <p><strong>Apache + .htaccess:</strong> URLs limpias (mod_rewrite), redirecciones, reglas de seguridad descentralizadas, configuración de PHP limits (64MB upload, 256MB memory, 300s execution).</p>
-                    <p><strong>SMTP Hostinger:</strong> Puerto 465 con SSL para entrega fiable de emails transaccionales vía PHPMailer.</p>
+                    <p><strong>SMTP.</strong> PHPMailer lee la configuración del entorno. Admite SMTP seguro en el puerto 465 y STARTTLS en el 587.</p>
                 </div>
                 <div class="card card-green">
                     <h4>Helper Files</h4>
-                    <p><strong><code>includes/pricing.php</code> (59 líneas):</strong> Funciones <code>precioBaseCatalogo()</code> y <code>calcularPrecioPersonalizado()</code>. Lógica de precios: doble cara +10€, nuca +3€, manga izq +3€, manga der +3€, azulejo fijo 9€.</p>
-                    <p><strong><code>includes/colors.php</code> (56 líneas):</strong> Mapa centralizado de 50+ colores con valores hex y aliases para variantes heather/vintage. Usado en carrito, admin y páginas de producto.</p>
+                    <p><strong><code>includes/pricing.php</code></strong> calcula el precio por artículo, los suplementos y el envío. El checkout, PayPal y Bizum usan el mismo cálculo. La doble cara suma 10 € y cada zona adicional de nuca o manga suma 3 €.</p>
+                    <p><strong><code>includes/colors.php</code>:</strong> Mapa centralizado de 50+ colores con valores hex y aliases para variantes heather/vintage. Usado en carrito, admin y páginas de producto.</p>
                 </div>
                 <div class="card card-orange">
                     <h4>Archivos Maestros</h4>
-                    <p><strong><code>includes/header.php</code> (602 líneas):</strong> Navbar completa con logo, buscador, categorías, acciones de usuario (login/perfil/carrito), dropdown de admin, links a redes sociales, menú móvil responsive, cursor dot personalizado.</p>
-                    <p><strong><code>includes/footer.php</code> (197 líneas):</strong> Formulario de newsletter (con honeypot + CSRF + reCAPTCHA), links del footer, iconos de redes sociales, cookie consent banner, sistema de toast notifications.</p>
+                    <p><strong><code>includes/header.php</code>:</strong> Navbar completa con logo, buscador, categorías, acciones de usuario (login/perfil/carrito), dropdown de admin, links a redes sociales, menú móvil responsive, cursor dot personalizado.</p>
+                    <p><strong><code>includes/footer.php</code>:</strong> Formulario de newsletter (con honeypot + CSRF + reCAPTCHA), links del footer, iconos de redes sociales, cookie consent banner, sistema de toast notifications.</p>
                 </div>
             </div>
 
@@ -679,7 +681,7 @@
                     <tr>
                         <td><strong>PayPal SDK</strong></td>
                         <td>Pasarela de pago</td>
-                        <td>Smart Buttons en frontend para UX fluida. API REST en backend para verificación S2S: obtiene token OAuth, consulta orden en <code>api-m.paypal.com</code> (producción), extrae monto real pagado. Fundamental para anti-fraude.</td>
+                        <td>Los botones del checkout recogen la aprobación. La API de PayPal permite al servidor capturar la orden y consultar su resultado por la misma referencia si hay que reintentar.</td>
                     </tr>
                     <tr>
                         <td><strong>Google reCAPTCHA v2</strong></td>
@@ -694,7 +696,7 @@
                     <tr>
                         <td><strong>PHPMailer</strong></td>
                         <td>Envío de emails</td>
-                        <td>Wrapper <code>enviarEmail()</code> en config.php. SMTP Hostinger, puerto 465, SSL. Template HTML branded con barra de gradiente configurable, logo y footer con redes sociales. Superior a <code>mail()</code> en entregabilidad.</td>
+                        <td>La función <code>enviarEmail()</code>, en <code>includes/config.php</code>, genera la plantilla HTML y entrega el mensaje al servidor SMTP configurado.</td>
                     </tr>
                     <tr>
                         <td><strong>Fabric.js 5.3.1</strong></td>
@@ -703,8 +705,8 @@
                     </tr>
                     <tr>
                         <td><strong>heic2any</strong></td>
-                        <td>Conversión HEIC→PNG</td>
-                        <td>CDN: cdn.jsdelivr.net. Convierte automáticamente fotos en formato HEIC (formato nativo de iPhone) a PNG visualizable en el navegador. Ejecución client-side.</td>
+                        <td>Conversión HEIC → JPEG</td>
+                        <td>CDN: cdn.jsdelivr.net. Convierte automáticamente fotos en formato HEIC (formato nativo de iPhone) a JPEG visualizable en el navegador. Ejecución client-side.</td>
                     </tr>
                     <tr>
                         <td><strong>intl-tel-input</strong></td>
@@ -766,26 +768,24 @@
         <!-- ============================================================ -->
         <div id="BaseDeDatos" class="tab-content">
             <h2>Diseño y Estructura de la Base de Datos</h2>
-            <p>Se ha diseñado un esquema relacional normalizado de <strong>11 tablas</strong> para garantizar la integridad, evitar la redundancia de datos y optimizar las consultas. El motor es <strong>MariaDB (MySQL)</strong> con codificación <code>utf8mb4</code>.</p>
+            <p>La tienda utiliza MariaDB con codificación <code>utf8mb4</code>. Las tablas siguientes cubren el catálogo, las cuentas, los pedidos, los cobros y los avisos.</p>
 
             <h3>Diagrama de Relaciones</h3>
-            <p>La tabla <code>usuarios</code> es la entidad central del sistema. Casi todas las demás tablas se relacionan directa o indirectamente con ella.</p>
+            <p>Una cuenta puede tener varias direcciones y pedidos. En una compra como invitado, el pedido conserva el nombre y el correo del comprador.</p>
             <pre><code>
-[usuarios] 1-N [pedidos] 1-N [pedidos_detalle]
-   |                  |
-   +-- 1-N [user_direcciones]     +-- 1-N [pedido_historial]
-   |                  |
-   +-- 1-N [biblioteca_recursos]  `-- 1-1 [pagos]
-   |
-   `-- (login_intentos se relaciona por IP, no por FK)
+usuarios ──┬── direcciones de envío (user_direcciones)
+          ├── imágenes de la biblioteca (biblioteca_recursos)
+          └── pedidos vinculados a la cuenta
 
-[productos] N-1 [pedidos_detalle]
+pedidos ───┬── líneas de catálogo o diseños personalizados (pedidos_detalle)
+          ├── registros de cobro (pagos)
+          └── cambios de estado (pedido_historial)
 
-[newsletter]     (independiente - suscriptores)
-[audit_log]      (independiente - registro de auditoría)
+Cada pedido de invitado conserva los datos de compra aunque user_id esté vacío.
+newsletter, audit_log y login_intentos cubren suscripciones, auditoría e intentos de acceso.
             </code></pre>
 
-            <h3>Todas las Tablas (11)</h3>
+            <h3>Tablas y campos de la tienda</h3>
 
             <h4>1. <code>usuarios</code></h4>
             <p>Entidad central. Contiene autenticación, perfil y datos persistentes del usuario.</p>
@@ -803,7 +803,7 @@
                     <tr><td><code>cp</code></td><td>VARCHAR(5)</td><td>Código postal (validado: 5 dígitos)</td></tr>
                     <tr><td><code>fecha_registro</code></td><td>DATETIME</td><td>Fecha de creación de la cuenta</td></tr>
                     <tr><td><code>carrito_guardado</code></td><td>JSON</td><td>Carrito persistido en BD para usuarios logueados (sync multi-dispositivo)</td></tr>
-                    <tr><td><code>diseno_en_progreso</code></td><td>JSON</td><td>Estado serializado del editor Fabric.js (auto-guardado de progreso)</td></tr>
+                    <tr><td><code>diseno_en_progreso</code></td><td>JSON</td><td>Campo para diseños serializados. El guardado periódico del editor actual se realiza en el navegador.</td></tr>
                     <tr><td><code>reset_token</code></td><td>VARCHAR</td><td>Token para recuperación de contraseña (se destruye tras uso)</td></tr>
                     <tr><td><code>reset_expires</code></td><td>DATETIME</td><td>Fecha de expiración del token de reset (1 hora)</td></tr>
                     <tr><td><code>google_id</code></td><td>VARCHAR</td><td>ID de Google para login social OAuth 2.0</td></tr>
@@ -816,8 +816,11 @@
                 <thead><tr><th>Columna</th><th>Tipo</th><th>Descripción</th></tr></thead>
                 <tbody>
                     <tr><td><code>id</code></td><td>INT PK AUTO_INCREMENT</td><td>Identificador único del pedido</td></tr>
-                    <tr><td><code>id_pago</code></td><td>VARCHAR</td><td>Referencia externa de pago (PayPal order ID o código Bizum)</td></tr>
-                    <tr><td><code>user_id</code></td><td>INT FK → usuarios</td><td>Usuario que realizó el pedido</td></tr>
+                    <tr><td><code>id_pago</code></td><td>VARCHAR</td><td>Referencia única del pedido para PayPal o Bizum</td></tr>
+                    <tr><td><code>user_id</code></td><td>INT, admite NULL</td><td>Cuenta asociada al pedido. Un invitado puede comprar sin cuenta.</td></tr>
+                    <tr><td><code>email_cliente</code></td><td>VARCHAR(100)</td><td>Correo del comprador en el momento de la compra.</td></tr>
+                    <tr><td><code>nombre_cliente</code></td><td>VARCHAR(100)</td><td>Nombre que figura en el pedido.</td></tr>
+                    <tr><td><code>guest_token_hash</code></td><td>CHAR(64)</td><td>Huella que relaciona el pedido de invitado con su sesión.</td></tr>
                     <tr><td><code>productos</code></td><td>TEXT</td><td>Resumen de productos del pedido</td></tr>
                     <tr><td><code>total</code></td><td>DECIMAL</td><td>Monto total del pedido (calculado en servidor)</td></tr>
                     <tr><td><code>direccion_completa</code></td><td>TEXT</td><td>Dirección de envío completa</td></tr>
@@ -835,7 +838,7 @@
                 <tbody>
                     <tr><td><code>id</code></td><td>INT PK AUTO_INCREMENT</td><td>Identificador único del detalle</td></tr>
                     <tr><td><code>pedido_id</code></td><td>INT FK → pedidos</td><td>Pedido al que pertenece</td></tr>
-                    <tr><td><code>producto_id</code></td><td>VARCHAR FK → productos</td><td>Producto del catálogo (o "CUSTOM_PROD" para personalizados)</td></tr>
+                    <tr><td><code>producto_id</code></td><td>VARCHAR</td><td>Identificador del producto de catálogo o CUSTOM para un diseño personalizado.</td></tr>
                     <tr><td><code>nombre</code></td><td>VARCHAR</td><td>Nombre del producto en el momento de la compra</td></tr>
                     <tr><td><code>talla</code></td><td>VARCHAR</td><td>Talla seleccionada (S, M, L, XL, etc.)</td></tr>
                     <tr><td><code>color</code></td><td>VARCHAR</td><td>Nombre del color seleccionado</td></tr>
@@ -856,13 +859,13 @@
                 <tbody>
                     <tr><td><code>id</code></td><td>INT PK AUTO_INCREMENT</td><td>Identificador único del pago</td></tr>
                     <tr><td><code>pedido_id</code></td><td>INT FK → pedidos</td><td>Pedido asociado</td></tr>
-                    <tr><td><code>paypal_order_id</code></td><td>VARCHAR</td><td>ID de la transacción en PayPal (o referencia Bizum)</td></tr>
+                    <tr><td><code>paypal_order_id</code></td><td>VARCHAR</td><td>Referencia única de la orden de PayPal o del Bizum</td></tr>
                     <tr><td><code>payer_id</code></td><td>VARCHAR</td><td>ID del pagador en PayPal (para chargeback protection)</td></tr>
                     <tr><td><code>payer_email</code></td><td>VARCHAR</td><td>Email del pagador en PayPal</td></tr>
                     <tr><td><code>payer_name</code></td><td>VARCHAR</td><td>Nombre del pagador en PayPal</td></tr>
-                    <tr><td><code>amount</code></td><td>DECIMAL</td><td>Monto real verificado (de PayPal API, no del cliente)</td></tr>
+                    <tr><td><code>amount</code></td><td>DECIMAL</td><td>Importe del pago registrado. El estado indica si el cobro se ha confirmado.</td></tr>
                     <tr><td><code>currency_code</code></td><td>VARCHAR(3)</td><td>Moneda (EUR)</td></tr>
-                    <tr><td><code>status</code></td><td>VARCHAR</td><td>COMPLETED, FAILED, PENDING</td></tr>
+                    <tr><td><code>status</code></td><td>VARCHAR</td><td>Estado del pago. Entre los estados utilizados están CREATED, COMPLETED y VOIDED.</td></tr>
                     <tr><td><code>payment_method</code></td><td>VARCHAR</td><td>PAYPAL o BIZUM</td></tr>
                     <tr><td><code>captured_at</code></td><td>DATETIME</td><td>Fecha de captura del pago</td></tr>
                     <tr><td><code>chargeback</code></td><td>BOOLEAN</td><td>Flag de chargeback/disputa</td></tr>
@@ -880,7 +883,7 @@
                     <tr><td><code>descripcion</code></td><td>TEXT</td><td>Descripción detallada</td></tr>
                     <tr><td><code>precio</code></td><td>DECIMAL</td><td>Precio base del producto</td></tr>
                     <tr><td><code>imagen_url</code></td><td>VARCHAR</td><td>Ruta a la imagen principal</td></tr>
-                    <tr><td><code>imagenes_galeria</code></td><td>JSON</td><td>Array de rutas a imágenes adicionales</td></tr>
+                    <tr><td><code>imagenes_galeria</code></td><td>Texto</td><td>Rutas adicionales separadas por comas</td></tr>
                     <tr><td><code>video_delante</code></td><td>VARCHAR</td><td>Ruta al video frontal del producto</td></tr>
                     <tr><td><code>video_detras</code></td><td>VARCHAR</td><td>Ruta al video trasero</td></tr>
                     <tr><td><code>video_como_se_hace</code></td><td>VARCHAR</td><td>Ruta al video del proceso de fabricación</td></tr>
@@ -968,6 +971,7 @@
                     <tr><td><code>id</code></td><td>INT PK AUTO_INCREMENT</td><td>Identificador único</td></tr>
                     <tr><td><code>email</code></td><td>VARCHAR UNIQUE</td><td>Email del suscriptor (único)</td></tr>
                     <tr><td><code>fecha_registro</code></td><td>DATETIME</td><td>Fecha de suscripción</td></tr>
+                    <tr><td><code>token_baja</code></td><td>Texto</td><td>Identificador que permite al suscriptor darse de baja desde el correo.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -977,24 +981,39 @@
         <!-- ============================================================ -->
         <div id="Estructura" class="tab-content">
             <h2>Arquitectura de Archivos</h2>
-            <p>El proyecto adopta un enfoque clásico de PHP sin frameworks. La separación es: presentación (HTML+PHP), lógica de negocio (scripts procesadores) y configuración (includes/). Más de <strong>50 archivos PHP</strong> y <strong>15,000+ líneas de código</strong>.</p>
+            <p>La tienda en Hostinger utiliza páginas PHP, scripts para procesar formularios y funciones compartidas en <code>includes/</code>. En la demo de GitHub, la página del personalizador se encuentra en <code>app/Http/Controllers/Shop/</code> y sus archivos JavaScript y CSS en <code>public/js/</code> y <code>public/css/</code>.</p>
 
-            <h3>Árbol Completo del Proyecto</h3>
+            <h3>Cómo se reparte el personalizador</h3>
+            <table>
+                <caption>Archivos de la tienda medidos el 4 de diciembre de 2026</caption>
+                <thead><tr><th>Archivo</th><th>Líneas</th><th>Responsabilidad</th></tr></thead>
+                <tbody>
+                    <tr><td><code>personalizar.php</code></td><td>1.385</td><td>Recupera la prenda o el diseño del carrito, construye los controles y pasa los datos iniciales al navegador.</td></tr>
+                    <tr><td><code>personalizar.js</code></td><td>4.195</td><td>Manipula textos e imágenes con Fabric.js, alterna las caras y prepara el diseño que se añade al carrito.</td></tr>
+                    <tr><td><code>personalizar.css</code></td><td>2.308</td><td>Organiza el área de trabajo, los paneles de herramientas y la presentación en móvil.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Mapa de los archivos de producción</h3>
             <pre><code>
 /
 ├── includes/                        # Ficheros de inclusión global
-│   ├── config.php                   # 510 líneas. El cerebro: BD, sesiones, CSRF, headers
+│   ├── config.php                   # El cerebro: BD, sesiones, CSRF, headers
 │   │                                #   seguridad, funciones globales (h(), auditLog(),
 │   │                                #   enviarEmail(), validarRecaptcha(), getClientIP(),
 │   │                                #   esAdmin(), formatPrecio(), esMovil())
-│   ├── header.php                   # 602 líneas. Navbar completa, buscador, categorías,
+│   ├── header.php                   # Navbar completa, buscador, categorías,
 │   │                                #   acciones de usuario, admin dropdown, redes sociales,
 │   │                                #   menú móvil, cursor dot personalizado
-│   ├── footer.php                   # 197 líneas. Newsletter (honeypot+CSRF+reCAPTCHA),
+│   ├── footer.php                   # Newsletter (honeypot+CSRF+reCAPTCHA),
 │   │                                #   links footer, iconos sociales, cookie consent banner,
 │   │                                #   sistema de toast notifications
-│   ├── pricing.php                  # 59 líneas. precioBaseCatalogo(), calcularPrecioPersonalizado()
-│   ├── colors.php                   # 56 líneas. Mapa de 50+ colores con hex y aliases
+│   ├── pricing.php                  # precioBaseCatalogo(), calcularPrecioPersonalizado()
+│   ├── checkout_cliente.php         # Comprador con cuenta o invitado y vinculación de pedidos
+│   ├── paypal_sync.php              # Consulta y conciliación del cobro en PayPal
+│   ├── pago_bizum.php               # Registro de la confirmación del ingreso
+│   ├── estado_pedido_admin.php      # Cambios de estado desde el panel
+│   ├── colors.php                   # Mapa de 50+ colores con hex y aliases
 │   ├── .env                         # CRÍTICO. Credenciales: BD, PayPal, reCAPTCHA, SMTP, OAuth
 │   ├── .htaccess                    # Denegación total de acceso web al directorio
 │   └── PHPMailer/                   # Librería externa para envío SMTP
@@ -1010,67 +1029,69 @@
 │   └── recursos/                    # Imágenes de la biblioteca personal de usuarios
 │
 ├── admin/                           # Scripts internos del panel de administración
-│   ├── cambiar_estado.php           # 170 líneas. Cambio de estado con emails automáticos,
+│   ├── cambiar_estado.php           # Cambio de estado con emails automáticos,
 │   │                                #   historial, validación de tracking URL
-│   └── ver_pedido.php               # 299 líneas. Detalle completo de pedido para admin
+│   └── ver_pedido.php               # Detalle completo de pedido para admin
 │
-├── procesar_login.php               # 200 líneas. Auth engine + rate limiting + cart fusion
-├── procesar_registro.php            # 166 líneas. Validación + BCRYPT + welcome email + auto-login
-├── procesar_recuperar.php           # 129 líneas. Token seguro + email recovery + rate limiting
-├── procesar_nueva_clave.php         # 75 líneas. Reset contraseña con destrucción de token
-├── procesar_google.php              # 195 líneas. OAuth 2.0 handler + auto-create + cart fusion
-├── procesar_pedido.php              # 404 líneas. Bizum: anti-fraude + transacción + emails
-├── procesar_pago.php                # 496 líneas. PayPal S2S: verificación real + anti-fraude + emails
-├── procesar_perfil.php              # 236 líneas. CRUD perfil/direcciones/recursos con ownership
-├── procesar_newsletter.php          # 141 líneas. Suscripción/baja con honeypot + reCAPTCHA
-├── carrito_accion.php               # 154 líneas. Añadir al carrito con recálculo server-side
-├── carrito_modificar.php            # 86 líneas. Modificar cantidades con sync atómico
-├── guardar_diseno.php               # 339 líneas. Guardar diseño: validación, GD, cleanup
-├── guardar_progreso.php             # 50 líneas. Auto-save JSON del editor a BD
-├── subir_recurso.php                # 191 líneas. Upload seguro: MIME + GD re-render + cleanup
-├── borrar_recurso.php               # 121 líneas. Eliminar con anti-path-traversal + ownership
-├── cancelar_pedido.php              # 81 líneas. Cancelación con emails a cliente y admin
-├── save-products.php                # 165 líneas. Sync catálogo con protección anti-borrado masivo
-├── upload.php                       # 120 líneas. Upload admin con whitelist + MIME verification
-├── enviar_masivo.php                # 105 líneas. Envío masivo para admin (clientes/newsletter)
-├── obtener_productos.php            # 15 líneas. API JSON: un producto base por categoría
-├── obtener_recursos.php             # 48 líneas. API JSON: últimos 20 recursos del usuario
-├── logout.php                       # 39 líneas. Logout con persistencia de carrito en BD
-├── baja.php                         # 124 líneas. Confirmación de baja de newsletter
+├── procesar_login.php               # Auth engine + rate limiting + cart fusion
+├── procesar_registro.php            # Validación + BCRYPT + welcome email + auto-login
+├── procesar_recuperar.php           # Token seguro + email recovery + rate limiting
+├── procesar_nueva_clave.php         # Reset contraseña con destrucción de token
+├── procesar_google.php              # OAuth 2.0 handler + auto-create + cart fusion
+├── procesar_pedido.php              # Bizum: anti-fraude + transacción + emails
+├── procesar_pago.php                # PayPal S2S: verificación real + anti-fraude + emails
+├── procesar_perfil.php              # CRUD perfil/direcciones/recursos con ownership
+├── procesar_newsletter.php          # Suscripción/baja con honeypot + reCAPTCHA
+├── carrito_accion.php               # Añadir al carrito con recálculo server-side
+├── carrito_modificar.php            # Modificar cantidades con sync atómico
+├── guardar_diseno.php               # Guardar diseño: validación, GD, cleanup
+├── guardar_progreso.php             # Guardado de diseño en BD para usuarios con sesión
+├── subir_recurso.php                # Upload seguro: MIME + GD re-render + cleanup
+├── borrar_recurso.php               # Eliminar con anti-path-traversal + ownership
+├── cancelar_pedido.php              # Cancelación con emails a cliente y admin
+├── save-products.php                # Sync catálogo con protección anti-borrado masivo
+├── upload.php                       # Upload admin con whitelist + MIME verification
+├── enviar_masivo.php                # Envío masivo para admin (clientes/newsletter)
+├── obtener_productos.php            # API JSON: un producto base por categoría
+├── obtener_recursos.php             # API JSON: últimos 20 recursos del usuario
+├── logout.php                       # Logout con persistencia de carrito en BD
+├── baja.php                         # Confirmación de baja de newsletter
 │
-├── index.php                        # 583 líneas. Landing: hero, categorías, destacados, mapa, reseñas
-├── productos.php                    # 967 líneas. Catálogo: filtros, búsqueda, paginación, sorting
-├── producto.php                     # 1100+ líneas. Detalle: galería, zoom, guía tallas, videos
-├── personalizar.php                 # 7878 líneas. Editor Fabric.js: canvas multi-zona, texto,
-│                                    #   stickers, filtros, plantillas, undo/redo, auto-save
-├── carrito.php                      # 577 líneas. Carrito: preview, extras breakdown, shipping bar
-├── checkout.php                     # 587 líneas. Checkout: direcciones, PayPal buttons, Bizum
-├── gracias.php                      # 198 líneas. Post-compra: confetti, timeline, WhatsApp CTA
-├── perfil.php                       # 700+ líneas. Dashboard: pedidos, biblioteca, direcciones, seguridad
-├── mi_pedido_detalle.php            # 272 líneas. Detalle de pedido para el cliente
-├── ver_detalles.php                 # 585 líneas. Detalle admin con centro de producción
-├── login.php                        # 328 líneas. Login: rate limiting, Google OAuth, CSRF
-├── registro.php                     # 307 líneas. Registro: strength meter, privacidad, reCAPTCHA
-├── recuperar.php                    # 68 líneas. Petición de recuperación de contraseña
-├── restablecer.php                  # 181 líneas. Reset de contraseña con validación de token
-├── contacto.php                     # 973 líneas. Contacto premium: mapa, redes, formulario, reseñas
-├── faq.php                          # 183 líneas. FAQ con acordeón por categorías
-├── admin_pedidos.php                # 1434 líneas. Dashboard: cleanup automático, stats, filtros, cambio estado
-├── admin_productos.php              # 2021 líneas. CRUD: upload imagen/video, galería, destacado
-├── admin_pagos.php                  # 412 líneas. Auditoría: stats, filtros, chargebacks
-├── lista_clientes_secreta.php       # 557 líneas. Base de clientes con estadísticas
-├── sitemap.php                      # 145 líneas. Sitemap visual para visitantes
-├── sitemap_xml.php                  # 94 líneas. Sitemap XML dinámico (consulta BD)
+├── index.php                        # Landing: hero, categorías, destacados, mapa, reseñas
+├── productos.php                    # Catálogo: filtros, búsqueda, paginación, sorting
+├── producto.php                     # Detalle: galería, zoom, guía tallas, videos
+├── personalizar.php                 # Página del editor, selección de prenda y datos iniciales
+├── personalizar.js                  # Lienzos, herramientas, borrador local y envío del diseño
+├── personalizar.css                 # Distribución, controles y adaptación a móvil
+├── carrito.php                      # Carrito: preview, extras breakdown, shipping bar
+├── checkout.php                     # Checkout: direcciones, PayPal buttons, Bizum
+├── checkout_preparar.php            # Validación de los datos de compra antes del pago
+├── finalizar_paypal.php             # Continúa el cobro de la orden y recupera su estado
+├── gracias.php                      # Recibo con el método, el estado del pago y los siguientes pasos
+├── perfil.php                       # Dashboard: pedidos, biblioteca, direcciones, seguridad
+├── mi_pedido_detalle.php            # Detalle de pedido para el cliente
+├── ver_detalles.php                 # Detalle admin con centro de producción
+├── login.php                        # Login: rate limiting, Google OAuth, CSRF
+├── registro.php                     # Registro: strength meter, privacidad, reCAPTCHA
+├── recuperar.php                    # Petición de recuperación de contraseña
+├── restablecer.php                  # Reset de contraseña con validación de token
+├── contacto.php                     # Contacto premium: mapa, redes, formulario, reseñas
+├── faq.php                          # FAQ con acordeón por categorías
+├── admin_pedidos.php                # Dashboard: cleanup automático, stats, filtros, cambio estado
+├── admin_productos.php              # CRUD: upload imagen/video, galería, destacado
+├── admin_pagos.php                  # Auditoría: stats, filtros, chargebacks
+├── lista_clientes_secreta.php       # Base de clientes con estadísticas
+├── sitemap.php                      # Sitemap visual para visitantes
+├── sitemap_xml.php                  # Sitemap XML dinámico (consulta BD)
 ├── aviso-legal.php                  # Legal: empresa (CAMIGLOBO SL, CIF B67479100), LSSI
 ├── politica-privacidad.php          # Legal: GDPR/LOPD
 ├── terminos-condiciones.php         # Legal: condiciones de venta
-├── politica-envios.php              # Legal: envíos (gratis >45€, 4.95€ resto)
-├── politica-reembolso.php           # Legal: devoluciones (personalizados: sin devolución)
+├── politica-envios.php              # Legal: envíos (gratis desde 45 €, 4,95 € por debajo)
+├── politica-reembolso.php           # Legal: devoluciones, defectos de fabricación y errores de impresión
 │
-├── .htaccess                        # 102 líneas. URLs limpias, HTTPS, HSTS, CSP, seguridad,
+├── .htaccess                        # URLs limpias, HTTPS, HSTS, CSP, seguridad,
 │                                    #   caching, protección de archivos, Shopify redirects
-├── robots.txt                       # Directivas de rastreo para buscadores
-└── .env                             # Todas las credenciales (protegido por .htaccess)
+└── robots.txt                       # Directivas de rastreo para buscadores
             </code></pre>
 
             <h3>Patrones de Arquitectura</h3>
@@ -1080,11 +1101,11 @@
                     <tr>
                         <td><strong>Scripts procesadores</strong></td>
                         <td><code>procesar_*.php</code>, <code>carrito_*.php</code>, <code>guardar_*.php</code></td>
-                        <td>Scripts "sin cabeza" que no producen HTML. Reciben datos del formulario, los procesan (validar, BD, emails) y redirigen. Separación clave para seguridad y organización.</td>
+                        <td>Procesan la petición y devuelven una redirección, una página o una respuesta JSON según el flujo.</td>
                     </tr>
                     <tr>
                         <td><strong>Inclusión global</strong></td>
-                        <td><code>config.php</code> incluido en cada página</td>
+                        <td><code>includes/config.php</code> inicializa la sesión y la conexión a la base de datos.</td>
                         <td>Configuración centralizada: BD, sesiones, funciones de seguridad. Evita duplicación y asegura consistencia.</td>
                     </tr>
                     <tr>
@@ -1131,28 +1152,28 @@
                 <div class="card card-orange">
                     <h4>Código</h4>
                     <ul>
-                        <li><strong>~50</strong> archivos PHP</li>
-                        <li><strong>~15,000+</strong> líneas de código</li>
-                        <li><strong>11</strong> tablas en la base de datos</li>
-                        <li><strong>Archivo más grande:</strong> personalizar.php (7,878 líneas)</li>
+                        <li><strong>Página del editor</strong> · <code>personalizar.php</code></li>
+                        <li><strong>Herramientas de diseño</strong> · <code>personalizar.js</code></li>
+                        <li><strong>Estilos del editor</strong> · <code>personalizar.css</code></li>
+                        <li><strong>Precios y envío</strong> · <code>includes/pricing.php</code></li>
                         <li><strong>Sin framework:</strong> PHP puro + Vanilla JS</li>
                     </ul>
                 </div>
                 <div class="card card-red">
                     <h4>Seguridad</h4>
                     <ul>
-                        <li><strong>18</strong> capas de protección</li>
+                        <li>Validación de formularios y permisos en el servidor</li>
                         <li><strong>Anti:</strong> SQL injection, CSRF, XSS, fraude, brute force, bots, path traversal, open redirect, DoS</li>
                         <li><strong>BCRYPT</strong> para contraseñas</li>
                         <li><strong>CSP + HSTS</strong> headers</li>
-                        <li><strong>GDPR</strong> compliant con cookie consent</li>
+                        <li>Preferencias de cookies y política de privacidad</li>
                     </ul>
                 </div>
                 <div class="card card-purple">
                     <h4>Integraciones</h4>
                     <ul>
                         <li><strong>PayPal</strong> (pago S2S verificado)</li>
-                        <li><strong>Bizum</strong> (transferencia)</li>
+                        <li><strong>Bizum</strong> con confirmación del ingreso desde el panel</li>
                         <li><strong>Google</strong> OAuth, reCAPTCHA, Maps, Fonts</li>
                         <li><strong>PHPMailer</strong> (SMTP Hostinger)</li>
                         <li><strong>Fabric.js</strong> (editor canvas)</li>
@@ -1168,7 +1189,7 @@
                     <tr>
                         <td><strong>Editor de Diseño</strong></td>
                         <td>Canvas Fabric.js, 5 zonas (frontal/espalda/nuca/mangas), 20 fuentes, 16 efectos de texto, stickers, filtros, plantillas, undo/redo, auto-guardado, biblioteca personal</td>
-                        <td><code>personalizar.php</code>, <code>guardar_diseno.php</code>, <code>guardar_progreso.php</code></td>
+                        <td><code>personalizar.php</code>, <code>personalizar.js</code>, <code>personalizar.css</code>, <code>guardar_diseno.php</code></td>
                     </tr>
                     <tr>
                         <td><strong>Catálogo</strong></td>
@@ -1182,8 +1203,8 @@
                     </tr>
                     <tr>
                         <td><strong>Checkout & Pagos</strong></td>
-                        <td>Doble pasarela (PayPal Smart Buttons + Bizum), libreta de direcciones, anti-fraude server-side, verificación S2S PayPal, transacciones atómicas</td>
-                        <td><code>checkout.php</code>, <code>procesar_pedido.php</code>, <code>procesar_pago.php</code></td>
+                        <td>Compra como invitado o con cuenta, direcciones guardadas, captura de PayPal desde el servidor y confirmación de Bizum desde el panel.</td>
+                        <td><code>checkout.php</code>, <code>checkout_preparar.php</code>, <code>procesar_pedido.php</code>, <code>procesar_pago.php</code>, <code>finalizar_paypal.php</code></td>
                     </tr>
                     <tr>
                         <td><strong>Gestión Pedidos</strong></td>
@@ -1202,8 +1223,8 @@
                     </tr>
                     <tr>
                         <td><strong>Emails</strong></td>
-                        <td>17 emails transaccionales automáticos (registro, pedidos, estados, newsletter, contacto). PHPMailer + SMTP. Template branded con colores por tipo</td>
-                        <td><code>config.php</code> (función <code>enviarEmail()</code>)</td>
+                        <td>Avisos de la tienda (registro, pedidos, estados, newsletter, contacto). PHPMailer + SMTP. Template branded con colores por tipo</td>
+                        <td><code>includes/config.php</code> (función <code>enviarEmail()</code>)</td>
                     </tr>
                     <tr>
                         <td><strong>Admin</strong></td>
@@ -1220,19 +1241,19 @@
 
             <h3>Flujo de Compra Simplificado</h3>
             <pre><code>Explorar catálogo → Ver detalle → Personalizar (Fabric.js) → Añadir al carrito
-→ Checkout (dirección + términos) → Pago (PayPal o Bizum) → Confirmación (confetti)
+→ Checkout como invitado o con cuenta → PayPal o Bizum → Recibo con el estado del pago
 → Admin gestiona (En Taller → Enviado con tracking → Entregado)
-→ El usuario ve todo desde su perfil con historial y biblioteca de diseños</code></pre>
+→ El cliente con cuenta consulta su historial y el detalle del pedido en el perfil.</code></pre>
 
-            <h3>Base de Datos — 11 Tablas</h3>
+            <h3>Tablas principales de MariaDB</h3>
             <table>
                 <thead><tr><th>Tabla</th><th>Propósito</th><th>Registros Típicos</th></tr></thead>
                 <tbody>
-                    <tr><td><code>usuarios</code></td><td>Cuentas de cliente/admin con carrito y diseño persistidos</td><td>Clientes registrados</td></tr>
+                    <tr><td><code>usuarios</code></td><td>Cuentas de cliente y administración, acceso con Google y carrito guardado</td><td>Clientes registrados</td></tr>
                     <tr><td><code>productos</code></td><td>Catálogo con galería, videos y precios</td><td>Productos a la venta</td></tr>
                     <tr><td><code>pedidos</code></td><td>Cabecera de cada orden (estado, total, dirección)</td><td>Un registro por pedido</td></tr>
                     <tr><td><code>pedidos_detalle</code></td><td>Productos dentro de cada pedido + diseños custom</td><td>Varios por pedido</td></tr>
-                    <tr><td><code>pagos</code></td><td>Transacciones PayPal/Bizum verificadas</td><td>Uno por pedido</td></tr>
+                    <tr><td><code>pagos</code></td><td>Importe y estado del pago PayPal o Bizum</td><td>Vinculado a un pedido por pedido_id</td></tr>
                     <tr><td><code>user_direcciones</code></td><td>Libreta de direcciones del usuario</td><td>Varias por usuario</td></tr>
                     <tr><td><code>biblioteca_recursos</code></td><td>Imágenes subidas por el usuario para el editor</td><td>Varias por usuario</td></tr>
                     <tr><td><code>pedido_historial</code></td><td>Auditoría de cambios de estado de pedidos</td><td>Varios por pedido</td></tr>

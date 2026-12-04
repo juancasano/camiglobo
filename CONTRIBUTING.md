@@ -30,14 +30,14 @@ git push origin feature/tu-feature
 ```
 
 ### 5. Abrir Pull Request
-- Ve a GitHub y abre un PR contra `main`
+- Ve a GitHub y abre un PR contra `master`, la rama principal de esta demo.
 - Describe qué cambios hiciste y por qué
 - Espera revisión
 
 ## Estándares de Código
 
 ### PHP
-- PHP 7.4+
+- PHP 8 o posterior. Algunos controladores usan funciones de PHP 8 como `str_starts_with()`.
 - PSR-12 compliant cuando sea posible
 - Comentarios en código complejo
 - Validación en todos los inputs
