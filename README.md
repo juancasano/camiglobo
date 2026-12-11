@@ -8,6 +8,10 @@
 
 ---
 
+## Arquitectura de la demo
+
+![Flujo conceptual de la demo PHP de Camiglobo, desde el navegador y las rutas hasta los controladores, las vistas, los modelos y los servicios](docs/arquitectura.png)
+
 ## Estructura (Laravel-like)
 
 ```
